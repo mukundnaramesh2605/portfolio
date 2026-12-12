@@ -15,8 +15,8 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/mukundanramesh/",
   github: "https://github.com/mukundnaramesh2605",
   pipeline: "https://github.com/mukundnaramesh2605/portfolio/actions",
-  /** This public copy must not contain the phone number. Null shows a visible TODO. */
-  resume: "/Mukundan_Ramesh_Resume.pdf" as string | null,
+  /** Path to the PDF in public/, for example "/Mukundan_Ramesh_Resume.pdf". It must not contain the phone number. Null hides every resume link. */
+  resume: null as string | null,
 };
 
 export const nav = [

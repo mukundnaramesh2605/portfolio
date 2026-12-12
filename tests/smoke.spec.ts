@@ -26,7 +26,7 @@ test("the 10-second scan fits on the first screen", async ({ page }) => {
     page.getByText(site.specialty),
     page.getByText(site.proof),
     page.getByRole("link", { name: "View case studies" }),
-    page.getByText(/resume pdf/i).first(),
+    ...(site.resume ? [page.getByRole("link", { name: "Resume PDF" }).first()] : []),
     page.locator("main").getByRole("link", { name: "GitHub", exact: true }).first(),
     page.locator("main").getByRole("link", { name: "LinkedIn" }).first(),
   ]) {
@@ -83,7 +83,7 @@ for (const project of projectLinks) {
 }
 
 test("resume downloads as a PDF", async ({ page, request }) => {
-  test.skip(!site.resume, "TODO: resume PDF not added yet. Set site.resume in src/data/profile.ts.");
+  test.skip(!site.resume, "No resume is published. Set site.resume in src/data/profile.ts.");
   await page.goto("/");
   const href = await page.getByRole("link", { name: "Resume PDF" }).first().getAttribute("href");
   const response = await request.get(href!);
