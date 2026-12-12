@@ -5,7 +5,7 @@ export const site = {
   specialty: "RAG systems, agents, and LLM evaluation",
   idea: "I build AI systems, then I try to break them.",
   proof:
-    "My most ambitious projects so far: a document assistant that cites its sources, and an agent that checks its own drafts. Before this, I spent 7.5 years in quality engineering and made the final call on releases at Appian.",
+    "My most ambitious projects so far: a document assistant that cites its sources, and an agent that checks its own drafts. Before this, I spent 7.5 years in quality engineering and made the final call on releases.",
   description:
     "Applied AI Engineer building RAG systems, agents, and LLM evaluation, with 7.5 years of quality engineering behind every release.",
   status: "Open to Applied AI Engineer roles",
