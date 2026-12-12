@@ -19,14 +19,15 @@ Personal portfolio for Mukundan Ramesh, Applied AI Engineer. It has to pass a 10
 - `npm run test:e2e`: Playwright and axe against the build (`PLAYWRIGHT_CHANNEL=chrome` uses installed Chrome)
 - `npm run verify`: all three above
 - `npm run lighthouse`: mobile Lighthouse, 95 or better in every category
-- `npm run check:demos`: opens both live demos and wakes them if asleep
+- `npm run check:demos`: opens all five live demos and wakes them if asleep
 
 Always start the preview server with `--ignore-lock`. Without it, Astro 7 moves the server to the background when an agent runs it, and Playwright and Lighthouse then fail to start.
 
 ## Rules
 
 - Never invent a metric, client, year or quote. Use a visible `TODO:` and list it for the owner.
-- Never publish a phone number. A test checks for this.
+- Never publish a phone number. A test checks for this. The resume in `public/` must not have one either.
+- The only contact details on the site are email and LinkedIn. The owner asked for this.
 - No em dashes in copy. Plain words, short sentences, no hype.
 - Share images show words only, no numbers. The owner asked for this.
 - No location or relocation preference anywhere on the site. The owner asked for this too.

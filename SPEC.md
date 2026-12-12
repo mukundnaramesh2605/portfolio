@@ -11,7 +11,7 @@ Adapted from the "AI/ML Engineer Portfolio Blueprint". Content lives in the file
 | Repo Polisher case study | `src/content/projects/repo-polisher.mdx` | Needs the 120B run |
 | Smaller projects | `src/data/more-projects.ts` | Done |
 | Engineering notes | `src/content/writing/*.mdx` | Two published |
-| Resume PDF | `public/Mukundan_Ramesh_Resume.pdf` | Missing |
+| Resume PDF | `public/Mukundan_Ramesh_Resume.pdf` | Done, without the phone number |
 
 ## Pages
 

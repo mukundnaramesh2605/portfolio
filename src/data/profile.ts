@@ -11,15 +11,12 @@ export const site = {
   status: "Open to Applied AI Engineer roles",
   contactLine:
     "Looking for Applied AI Engineer roles building LLM apps, RAG, agents, and evals.",
-  email: "mukunramesh96@gmail.com",
+  email: "mukundanramesh26@gmail.com",
   linkedin: "https://www.linkedin.com/in/mukundanramesh/",
   github: "https://github.com/mukundnaramesh2605",
   pipeline: "https://github.com/mukundnaramesh2605/portfolio/actions",
-  /**
-   * TODO(profile): add public/Mukundan_Ramesh_Resume.pdf (a version without the phone number),
-   * then set this to "/Mukundan_Ramesh_Resume.pdf". While null, the site shows a visible TODO.
-   */
-  resume: null as string | null,
+  /** This public copy must not contain the phone number. Null shows a visible TODO. */
+  resume: "/Mukundan_Ramesh_Resume.pdf" as string | null,
 };
 
 export const nav = [
