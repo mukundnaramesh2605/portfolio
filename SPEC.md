@@ -38,7 +38,7 @@ Adapted from the "AI/ML Engineer Portfolio Blueprint". Content lives in the file
 | Mermaid | SVG drawn at build time | Same result, matches the theme, readable on phones |
 | KaTeX | Left out | There is no math to render yet |
 | Metric on share images | Words only | The owner asked for this |
-| Location in the hero | Contact section only | The owner asked for this |
+| Location and work preference | Left out | The owner asked for this |
 | Six homepage sections | A seventh, "I build like QA, and test like QA" | The owner asked for it. It is what sets the profile apart |
 | WebGPU demo | Left out | Marked optional |
 | Cost per 1,000 queries | Tokens or "not measured" | Nobody has measured it |

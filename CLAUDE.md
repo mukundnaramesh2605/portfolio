@@ -29,7 +29,7 @@ Always start the preview server with `--ignore-lock`. Without it, Astro 7 moves 
 - Never publish a phone number. A test checks for this.
 - No em dashes in copy. Plain words, short sentences, no hype.
 - Share images show words only, no numbers. The owner asked for this.
-- The hero shows no location. The owner asked for this too.
+- No location or relocation preference anywhere on the site. The owner asked for this too.
 - Identity, links, stack and stats live in `src/data/profile.ts`. Never hardcode them in a component.
 - Ship no client JavaScript by default. Justify every `client:*` directive.
 - TypeScript strict, no `any`. Never commit secrets or `.env` files.
