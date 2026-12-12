@@ -36,7 +36,7 @@ Sentences that quote a number do not update themselves. Search for the old value
 
 ### Add the resume
 
-1. Put the PDF, without a phone number, at `public/Mukundan_Ramesh_Resume.pdf`.
+1. Put the PDF at `public/Mukundan_Ramesh_Resume.pdf`.
 2. Set `resume: "/Mukundan_Ramesh_Resume.pdf"` in `src/data/profile.ts`.
 
 ## Checks

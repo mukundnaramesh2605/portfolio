@@ -26,7 +26,7 @@ Always start the preview server with `--ignore-lock`. Without it, Astro 7 moves 
 ## Rules
 
 - Never invent a metric, client, year or quote. Use a visible `TODO:` and list it for the owner.
-- Never publish a phone number. A test checks for this. The resume in `public/` must not have one either.
+- Never put a phone number on a web page. A test checks for this. The resume PDF in `public/` may have it (owner decision, 12 Dec 2026).
 - The only contact details on the site are email and LinkedIn. The owner asked for this.
 - No em dashes in copy. Plain words, short sentences, no hype.
 - Share images show words only, no numbers. The owner asked for this.

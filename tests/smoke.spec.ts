@@ -1,4 +1,3 @@
-import { inflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { site } from "../src/data/profile";
 import { pages, projectLinks } from "./pages";
@@ -89,20 +88,15 @@ test("resume downloads as a PDF", async ({ page, request }) => {
   const response = await request.get(href!);
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("application/pdf");
+  expect((await response.body()).toString("latin1")).toContain(`mailto:${site.email}`);
 });
 
-test("phone number is not published", async ({ request }) => {
+test("phone number is not on any web page", async ({ request }) => {
   for (const { path } of pages) {
     const html = await (await request.get(path)).text();
     expect(html).not.toMatch(/\+91[\s-]?\d/);
     expect(html).not.toContain("tel:");
   }
-  if (!site.resume) return;
-  const pdf = (await (await request.get(site.resume)).body()).toString("latin1");
-  const streams = [...pdf.matchAll(/stream\n([\s\S]*?)\nendstream/g)];
-  const text = streams.map(([, data = ""]) => inflateSync(Buffer.from(data, "latin1")).toString("latin1")).join("\n");
-  expect(text).toContain(site.email);
-  expect(text).not.toMatch(/\+91|\d{10}/);
 });
 
 test("sharing and search files work", async ({ page, request }) => {
