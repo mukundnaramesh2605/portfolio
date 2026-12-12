@@ -63,6 +63,28 @@ test("File Torture Test filters and explains files", async ({ page }) => {
   await expect(page.getByTestId("file-detail")).toContainText("This is really a PNG file");
 });
 
+test("a resting mouse does not override the focused file", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(ragPage.path, { waitUntil: "networkidle" });
+  const file = (name: RegExp) => page.getByTestId("file-torture-test").getByRole("button", { name });
+  const detail = page.getByTestId("file-detail");
+
+  await file(/^photo_renamed/).focus();
+  await expect(detail).toContainText("This is really a PNG file");
+
+  // Park the mouse, then scroll another file underneath it.
+  await page.mouse.move(5, 300);
+  const box = (await file(/^binary_renamed/).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, 5);
+  await page.evaluate((top) => window.scrollBy({ top, behavior: "instant" }), box.y + box.height / 2 - 5);
+  await page.waitForTimeout(500);
+  await expect(detail).toContainText("This is really a PNG file");
+
+  // Moving the mouse still picks the file under it.
+  await file(/^truncated/).hover();
+  await expect(detail).toContainText("PDF cut off partway");
+});
+
 test("Guardrail Check matches the recorded run and opens the sample", async ({ page }) => {
   await page.goto(polisherPage.path);
   const panel = page.getByTestId("guardrail-check");

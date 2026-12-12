@@ -57,7 +57,8 @@ export function FileTortureTest() {
               <li key={file.name}>
                 <button
                   type="button"
-                  onMouseEnter={() => setActiveName(file.name)}
+                  // Not onMouseEnter: that also fires when the page scrolls under a resting mouse.
+                  onMouseMove={() => setActiveName(file.name)}
                   onFocus={() => setActiveName(file.name)}
                   onClick={() => setActiveName(file.name)}
                   data-active={file === active}
