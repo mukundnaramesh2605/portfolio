@@ -1,0 +1,81 @@
+import { FlowDiagram } from "@/components/case-study/flow-diagram";
+import { KeyMetric } from "@/components/case-study/key-metric";
+import { EvalConsole } from "@/components/eval-console";
+import { FileTortureTest } from "@/components/file-torture-test";
+import { InjectionReplay } from "@/components/injection-replay";
+import { ragDiagram } from "@/content/diagrams";
+import { heroStats, ragEval } from "@/content/projects";
+
+<Step title="Problem">
+
+A RAG demo is easy to build and hard to trust. It can give a smooth answer from the wrong passage, follow an instruction hidden inside a document, or skip a damaged file without telling you.
+
+I wanted an assistant that answers from your own files, shows where each answer came from, and comes with a test report I could defend in a release meeting.
+
+</Step>
+
+<Step title="What I built">
+
+<FlowDiagram diagram={ragDiagram} />
+
+The pipeline is plain Python that I wrote by hand: retrieve, build the prompt, generate. There are no LangChain or LlamaIndex chains. LangChain is used only for its text splitter.
+
+- **Every file gets a status.** The loader handles 13 file types and says whether each file loaded, failed, is locked, is empty, or is only a scan.
+- **Search by meaning.** Text is cut into 800-character chunks with 150 characters of overlap, embedded with `all-MiniLM-L6-v2`, and searched with cosine similarity in FAISS on CPU.
+- **An optional second look.** A cross-encoder re-scores the top 10 chunks and keeps the best 5.
+- **Swappable models.** Answers come from `gpt-oss-120b` on Groq. The app also offers `gpt-oss-20b` and a Qwen model, with Hugging Face as a fallback in the code.
+
+### One question, step by step
+
+<Todo>Query Trace. It will show 2 or 3 real questions moving through retrieval, re-ranking, and the final answer, with chunk scores and latency. Waiting for real traces exported from the app.</Todo>
+
+</Step>
+
+<Step title="How I tested it">
+
+### A golden set and a judge I tested first
+
+I created {ragEval.questions} questions, each with an expected answer and the source chunk that holds it. A separate model, {ragEval.judge}, scores every answer.
+
+Faithfulness came back as a perfect 1.00, and a perfect score makes me suspicious. So I gave the judge wrong, invented, and off-topic answers. It scored the plainly wrong ones 1 out of 5. It was softer on true answers with one invented claim, which got a 3.
+
+### Prompt injection
+
+I hid instructions inside four documents, asked a normal question about each, and ran every case three times.
+
+<div className="mt-8">
+  <InjectionReplay />
+</div>
+
+### Broken files
+
+People upload locked, damaged, and mislabeled files. Pick a file to see what the loader said about it.
+
+<div className="mt-8">
+  <FileTortureTest />
+</div>
+
+</Step>
+
+<Step title="Results">
+
+<KeyMetric value={heroStats[0].value} label="answer relevance, with re-ranking" />
+
+<EvalConsole />
+
+### How to read these numbers
+
+- **The hit rate@5 gain is one question.** With {ragEval.questions} questions, 0.927 to 0.951 means 39 found instead of 38.
+- **The ranking gain is bigger.** The right chunk came first for 0.902 of questions, up from 0.707. That is where re-ranking earns its place.
+- **The latency cost depends on how you measure it.** The p95 rose by about 50 ms between the two eval runs. In a separate paired test of 19 questions, the median answer took 185 ms longer.
+- **This is a small demo knowledge base.** Read the scores as direction, not precision.
+
+</Step>
+
+<Step title="What I would do next">
+
+- **Use a multilingual embedding model.** Today the app warns that search on Tamil text may be unreliable. I would rather fix it than warn about it.
+- **Grow the test set.** More documents, more questions, and more than four attacks, so a small change in a score means something.
+- **Revisit the confidence cutoff.** It refuses 2 questions in the golden set that the documents can answer.
+
+</Step>

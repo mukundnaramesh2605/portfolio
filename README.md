@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio: Mukundan Ramesh
 
-## Getting Started
+> I build AI systems, then I try to break them.
 
-First, run the development server:
+A personal portfolio where every project shows its build and its test report.
+
+## Stack
+
+- Next.js (App Router), TypeScript, Tailwind CSS
+- MDX for the case studies
+- Plain CSS for motion, with `prefers-reduced-motion` respected everywhere
+- Vercel for hosting and analytics. No CMS, database, or backend
+
+## Run it
+
+Needs Node 24 (see `.nvmrc`). Node 20.19 or newer also works.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Update the content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| What | Where |
+| --- | --- |
+| Project data and eval metrics | `content/projects.ts` |
+| Bio, contact links, principles, timeline | `content/site.ts` |
+| Case study text | `content/case-studies/*.mdx` |
+| Architecture diagrams | `content/diagrams.ts` |
+| Prompt injection runs | `content/injection.ts` |
+| Broken-file results | `content/bad-files.ts` |
+| Repo Polisher run | `content/repo-polisher-run.json` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Change a metric
 
-## Learn More
+Edit the number in `ragMetrics` in `content/projects.ts`:
 
-To learn more about Next.js, take a look at the following resources:
+```ts
+{ id: "relevance", label: "Answer relevance", baseline: 0.854, reranked: 0.902, unit: "score", digits: 3 },
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The hero counter, Eval Console, change column, and share image all update from it. Two things do not:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Sentences that quote a number, in `result` in the same file, `content/site.ts`, and the case studies. Search for the old value.
+- The expected values in `tests/interactions.spec.ts`. They are written out on purpose, so a metric cannot change without someone noticing.
 
-## Deploy on Vercel
+### Add the resume
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Save it as `public/Mukundan_Ramesh_Resume.pdf`, without a phone number.
+2. Set `resume: "/Mukundan_Ramesh_Resume.pdf"` in `content/site.ts`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Until then the site shows a visible TODO and the resume test is skipped.
+
+## Quality gates
+
+GitHub Actions runs these on every push and pull request:
+
+| Gate | Command | Fails when |
+| --- | --- | --- |
+| Types and lint | `npm run typecheck`, `npm run lint` | Any error |
+| Color contrast | `npm run check:contrast` | Any text color is below WCAG AA |
+| Playwright and axe | `npm test` | A test fails, or axe finds any violation |
+| Lighthouse, mobile | `npm run lighthouse` | Any category is below 95 on any page |
+
+Run `npm run build` before the last two, because they test the production build. `npm test` also needs a browser: run `npx playwright install chromium` once, or set `PLAYWRIGHT_CHANNEL=chrome` to use your own Chrome.

@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+import { pages } from "./pages";
+
+for (const { name, path } of pages) {
+  test(`Tab reaches every control on ${name}, with visible focus`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path, { waitUntil: "networkidle" });
+
+    // A radio group is one Tab stop: its checked option.
+    const expected = await page.evaluate(() => {
+      const controls = [...document.querySelectorAll<HTMLElement>("a[href], button, summary, input:checked")].filter((element) =>
+        element.checkVisibility(),
+      );
+      controls.forEach((element, index) => (element.dataset.tabTest = String(index)));
+      return controls.map((element) => (element.textContent || (element as HTMLInputElement).value).trim().slice(0, 60));
+    });
+
+    const reached = new Set<number>();
+    const withoutFocusRing: string[] = [];
+    for (let i = 0; i < expected.length; i++) {
+      await page.keyboard.press("Tab");
+      const stop = await page.evaluate(() => {
+        const element = document.activeElement as HTMLElement;
+        // Radio inputs are visually hidden, so their label shows the ring.
+        const ring = getComputedStyle(element instanceof HTMLInputElement ? element.closest("label")! : element);
+        return { id: element.dataset.tabTest, ring: ring.outlineStyle !== "none" && parseFloat(ring.outlineWidth) >= 2 };
+      });
+      if (stop.id === undefined) continue;
+      reached.add(Number(stop.id));
+      if (!stop.ring) withoutFocusRing.push(expected[Number(stop.id)]);
+    }
+
+    expect(expected.length).toBeGreaterThan(8);
+    expect(expected.filter((_, index) => !reached.has(index))).toEqual([]);
+    expect(withoutFocusRing).toEqual([]);
+  });
+}
+
+test("skip link moves focus past the header", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "View work" })).toBeFocused();
+});
+
+test("arrow keys work the Eval Console switch", async ({ page }) => {
+  await page.goto("/");
+  const evalConsole = page.getByTestId("eval-console");
+  await evalConsole.getByRole("radio", { name: "ON" }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(evalConsole.getByRole("radio", { name: "OFF" })).toBeChecked();
+});
