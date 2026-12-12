@@ -9,12 +9,13 @@ Adapted from the "AI/ML Engineer Portfolio Blueprint". Content lives in the file
 | Name, role, specialty, proof, links, stack, stats, experience | `src/data/profile.ts` | Done |
 | RAG case study | `src/content/projects/rag-assistant.mdx` | Done |
 | Repo Polisher case study | `src/content/projects/repo-polisher.mdx` | Needs the 120B run |
+| Smaller projects | `src/data/more-projects.ts` | Done |
 | Engineering notes | `src/content/writing/*.mdx` | Two published |
 | Resume PDF | `public/Mukundan_Ramesh_Resume.pdf` | Missing |
 
 ## Pages
 
-- `/`: hero, core stack, case studies, how I build and test, writing, experience and stats, contact
+- `/`: hero, core stack, case studies and smaller projects, how I build and test, writing, experience and stats, contact
 - `/projects` with a type filter, and `/projects/[slug]` with the seven sections
 - `/writing` and `/writing/[slug]` with reading time, tags and BibTeX
 - `/about`, `/rss.xml`, `/og/[slug].png`, a 404 page
@@ -40,5 +41,6 @@ Adapted from the "AI/ML Engineer Portfolio Blueprint". Content lives in the file
 | Metric on share images | Words only | The owner asked for this |
 | Location and work preference | Left out | The owner asked for this |
 | Six homepage sections | A seventh, "I build like QA, and test like QA" | The owner asked for it. It is what sets the profile apart |
+| Two or three projects | Two case studies, plus three smaller projects in a list | The owner asked for them. Each shows its limit next to its result |
 | WebGPU demo | Left out | Marked optional |
 | Cost per 1,000 queries | Tokens or "not measured" | Nobody has measured it |

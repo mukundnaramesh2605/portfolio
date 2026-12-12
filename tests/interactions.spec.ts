@@ -154,6 +154,19 @@ test("project filter shows one type at a time", async ({ page }) => {
   await expect(page.getByRole("article")).toContainText("Repo Polisher");
 });
 
+test("smaller projects show a result, a limit, and both links", async ({ page }) => {
+  for (const path of ["/", "/projects"]) {
+    await page.goto(path);
+    const items = page.locator("[data-more-projects] > ul > li");
+    await expect(items).toHaveCount(3);
+    for (const item of await items.all()) {
+      await expect(item.getByText("Result", { exact: true })).toBeVisible();
+      await expect(item.getByText("Limit", { exact: true })).toBeVisible();
+      await expect(item.getByRole("link")).toHaveCount(2);
+    }
+  }
+});
+
 test("BibTeX copies to the clipboard", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/writing/test-the-judge");

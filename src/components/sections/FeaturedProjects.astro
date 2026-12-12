@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import MoreProjects from "@/components/MoreProjects.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 
 const projects = (await getCollection("projects", ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
@@ -14,4 +15,5 @@ const projects = (await getCollection("projects", ({ data }) => data.featured)).
   <div class="mt-8 grid gap-6 lg:grid-cols-2">
     {projects.map((project) => <ProjectCard project={project} />)}
   </div>
+  <MoreProjects />
 </section>

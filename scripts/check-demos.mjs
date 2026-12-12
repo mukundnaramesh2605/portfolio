@@ -4,6 +4,9 @@ import { chromium } from "@playwright/test";
 const demos = [
   ["Personal AI Knowledge Assistant", "https://personal-ai-knowledge-assistant-using-rag.streamlit.app/"],
   ["Repo Polisher", "https://repo-polisher-mukundanramesh26.streamlit.app/"],
+  ["RecycleVision", "https://recyclevision-garbage-image-classification-using-deep-learning.streamlit.app/"],
+  ["Real Estate Investment Advisor", "https://real-estate-investment-advisor-26.streamlit.app/"],
+  ["Brand Visibility Dashboard", "https://brandvisibilityintelligencedashboard-fbeqxeh4gzkjqddteoey2v.streamlit.app/"],
 ];
 
 const channel = process.env.PLAYWRIGHT_CHANNEL;
