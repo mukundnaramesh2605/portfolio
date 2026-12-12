@@ -28,7 +28,7 @@ export function Hero() {
               LinkedIn
             </a>
           </div>
-          <p className="label mt-8 text-soft">{site.status.join(" · ")}</p>
+          <p className="label mt-8 text-soft">{site.status}</p>
         </div>
       </div>
 

@@ -4,7 +4,7 @@ export const site = {
   idea: "I build AI systems, then I try to break them.",
   description:
     "Applied AI Engineer in Chennai. 7.5 years of quality engineering taught me to measure before I trust. Now I bring that to RAG, agents, and LLM evaluation.",
-  status: ["Open to Applied AI Engineer roles", "Chennai", "Open to UAE"],
+  status: "Open to Applied AI Engineer roles",
   contactLine:
     "Looking for Applied AI Engineer roles building LLM apps, RAG, agents, and evals. Chennai or remote, and open to the UAE.",
   email: "mukunramesh96@gmail.com",
