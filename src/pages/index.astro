@@ -1,0 +1,32 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import ContactCTA from "@/components/sections/ContactCTA.astro";
+import CoreStackStrip from "@/components/sections/CoreStackStrip.astro";
+import ExperienceStats from "@/components/sections/ExperienceStats.astro";
+import FeaturedProjects from "@/components/sections/FeaturedProjects.astro";
+import Hero from "@/components/sections/Hero.astro";
+import WritingPreview from "@/components/sections/WritingPreview.astro";
+import { site } from "@/data/profile";
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  jobTitle: site.role,
+  url: Astro.site,
+  email: `mailto:${site.email}`,
+  address: { "@type": "PostalAddress", addressLocality: "Chennai", addressCountry: "IN" },
+  sameAs: [site.linkedin, site.github],
+};
+---
+
+<BaseLayout>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(person).replace(/</g, "\\u003c")} />
+  {/* This order is fixed by SPEC.md: who, tools, proof, thinking, history, contact. */}
+  <Hero />
+  <CoreStackStrip />
+  <FeaturedProjects />
+  <WritingPreview />
+  <ExperienceStats />
+  <ContactCTA />
+</BaseLayout>

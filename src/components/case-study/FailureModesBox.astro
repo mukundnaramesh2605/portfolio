@@ -1,0 +1,15 @@
+---
+type Props = { items: { title: string; what: string; now: string }[] };
+---
+
+<ul class="not-prose divide-y divide-rule rounded-lg border border-rule bg-raised">
+  {
+    Astro.props.items.map((item) => (
+      <li class="p-5 lg:px-6">
+        <h3 class="font-semibold">{item.title}</h3>
+        <p class="mt-1 max-w-[68ch]">{item.what}</p>
+        <p class="mt-2 max-w-[68ch] text-soft"><span class="font-medium text-ink">Handling:</span> {item.now}</p>
+      </li>
+    ))
+  }
+</ul>

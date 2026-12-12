@@ -1,34 +1,35 @@
 import { expect, test } from "@playwright/test";
-import { badFiles } from "../content/bad-files";
+import { badFiles } from "../src/data/bad-files";
+import { hydrate } from "./hydrate";
 import { polisherPage, ragPage } from "./pages";
 
-for (const path of ["/", ragPage.path]) {
-  test(`Eval Console switches every metric on ${path}`, async ({ page }) => {
-    await page.goto(path);
-    const evalConsole = page.getByTestId("eval-console");
-    const row = (id: string) => evalConsole.locator(`[data-metric="${id}"]`);
-    const expectRow = async (id: string, value: string, change: string) => {
-      await expect(row(id).locator("td").first().locator("[aria-hidden]")).toHaveText(value);
-      await expect(row(id).locator("td").last()).toHaveText(change);
-    };
+test("Eval Console switches every metric", async ({ page }) => {
+  await page.goto(ragPage.path);
+  await hydrate(page);
+  const evalConsole = page.getByTestId("eval-console");
+  const row = (id: string) => evalConsole.locator(`[data-metric="${id}"]`);
+  const expectRow = async (id: string, value: string, change: string) => {
+    await expect(row(id).locator("td").first().locator("[aria-hidden]")).toHaveText(value);
+    await expect(row(id).locator("td").last()).toHaveText(change);
+  };
 
-    await expectRow("hit-rate", "0.951", "+0.024");
-    await expectRow("relevance", "0.902", "+0.048");
-    await expectRow("faithfulness", "1.00", "0");
-    await expectRow("latency", "1.22 s", "+50 ms");
+  await expectRow("hit-rate", "0.951", "+0.024");
+  await expectRow("relevance", "0.902", "+0.048");
+  await expectRow("faithfulness", "1.00", "0");
+  await expectRow("latency", "1.22 s", "+50 ms");
 
-    await evalConsole.getByText("OFF", { exact: true }).click();
+  await evalConsole.getByText("OFF", { exact: true }).click();
 
-    await expectRow("hit-rate", "0.927", "baseline");
-    await expectRow("relevance", "0.854", "baseline");
-    await expectRow("faithfulness", "1.00", "baseline");
-    await expectRow("latency", "1.17 s", "baseline");
-    await expect(evalConsole.getByRole("status")).toContainText("Re-ranking off");
-  });
-}
+  await expectRow("hit-rate", "0.927", "baseline");
+  await expectRow("relevance", "0.854", "baseline");
+  await expectRow("faithfulness", "1.00", "baseline");
+  await expectRow("latency", "1.17 s", "baseline");
+  await expect(evalConsole.getByRole("status")).toContainText("Re-ranking off");
+});
 
 test("Injection Replay switches between the recorded runs", async ({ page }) => {
   await page.goto(ragPage.path);
+  await hydrate(page);
   const replay = page.getByTestId("injection-replay");
   const totals = replay.getByRole("status").locator("dd");
   const obeyed = replay.getByRole("img", { name: /obeyed/ });
@@ -47,6 +48,7 @@ test("Injection Replay switches between the recorded runs", async ({ page }) => 
 
 test("File Torture Test filters and explains files", async ({ page }) => {
   await page.goto(ragPage.path);
+  await hydrate(page);
   const panel = page.getByTestId("file-torture-test");
   const files = panel.getByRole("listitem");
 
@@ -66,6 +68,7 @@ test("File Torture Test filters and explains files", async ({ page }) => {
 test("a resting mouse does not override the focused file", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(ragPage.path, { waitUntil: "networkidle" });
+  await hydrate(page);
   const file = (name: RegExp) => page.getByTestId("file-torture-test").getByRole("button", { name });
   const detail = page.getByTestId("file-detail");
 
@@ -95,29 +98,83 @@ test("Guardrail Check matches the recorded run and opens the sample", async ({ p
   await expect(panel.getByText("LinkedIn blurb")).toBeVisible();
 });
 
-test("principles expand from the keyboard", async ({ page }) => {
-  await page.goto("/");
-  const summary = page.locator("summary", { hasText: "Test the judge" });
-  const detail = page.getByText("An LLM judge needs its own failing cases.");
-  await expect(detail).toBeHidden();
-  await summary.focus();
-  await page.keyboard.press("Enter");
-  await expect(detail).toBeVisible();
+test("Trace Explorer filters passes and failures and shows the evidence", async ({ page }) => {
+  await page.goto(ragPage.path);
+  await hydrate(page);
+  const explorer = page.getByTestId("trace-explorer");
+  const questions = explorer.getByRole("list", { name: "Questions" }).getByRole("button");
+  const detail = page.getByTestId("trace-detail");
+  await expect(questions).toHaveCount(41);
+
+  await explorer.getByRole("button", { name: "Failed 4" }).click();
+  await expect(questions).toHaveCount(4);
+  await questions.filter({ hasText: "current firmware version" }).click();
+  await expect(detail).toContainText("Source not retrieved");
+  await expect(detail).toContainText("The chunk with the answer is not in the list.");
+
+  await explorer.getByText("Off", { exact: true }).click();
+  await expect(explorer.getByRole("button", { name: "Failed 6" })).toHaveAttribute("aria-pressed", "true");
+  await questions.filter({ hasText: "How long is the free trial?" }).click();
+  await expect(detail).toContainText("Re-ranking onanswered");
+
+  await explorer.getByRole("button", { name: "Answered 35" }).click();
+  await expect(questions).toHaveCount(35);
 });
 
-test("counters flip once when scrolled into view", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 500 });
+test("search opens from the keyboard and finds case studies and notes", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Search this site" });
+  await expect(dialog.getByRole("searchbox")).toBeFocused();
+  await expect(dialog.getByRole("link", { name: "Repo Polisher" })).toBeVisible();
+
+  await page.keyboard.type("firmware");
+  await expect(dialog.getByRole("link").first()).toContainText(/firmware/i);
+  await page.keyboard.press("ArrowDown");
+  await expect(dialog.getByRole("link").first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/projects\/rag-assistant/);
+});
+
+test("search says when nothing matches, and Escape returns focus", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Search/ }).click();
+  await page.getByRole("searchbox").fill("zzqxv");
+  await expect(page.getByText("Nothing found for")).toBeVisible();
+  await page.getByRole("searchbox").fill("");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("button", { name: /^Search/ })).toBeFocused();
+});
+
+test("project filter shows one type at a time", async ({ page }) => {
+  await page.goto("/projects");
+  await page.getByText("Agents", { exact: true }).first().click();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("article")).toContainText("Repo Polisher");
+});
+
+test("BibTeX copies to the clipboard", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/writing/test-the-judge");
+  await page.getByRole("button", { name: "Copy BibTeX" }).click();
+  await expect(page.getByText("Copied.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("@misc{ramesh2026test,");
+});
+
+test("proof stats flip once when scrolled into view", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  const counter = page.locator("[data-flap]").first();
-  await expect(counter).toHaveAttribute("data-flap", "waiting");
-  await counter.scrollIntoViewIfNeeded();
+  const stat = page.locator("[data-flap]").first();
+  await expect(stat).toHaveAttribute("data-flap", "");
+  await stat.scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 200);
-  await expect(counter).toHaveAttribute("data-flap", "done");
+  await expect(stat).toHaveAttribute("data-flap", "done");
 });
 
 test("reduced motion shows final values with no animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await page.locator("[data-flap]").last().scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   for (const bottom of await page.locator(".flap-bottom").all()) await expect(bottom).toBeVisible();
 });

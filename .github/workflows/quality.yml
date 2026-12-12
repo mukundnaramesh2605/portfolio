@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   static:
-    name: Types, lint, contrast
+    name: Types and contrast
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,9 +23,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run check:contrast
+      - run: npm run check
 
   browser:
     name: Playwright and axe
@@ -40,7 +38,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npm test
+      - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

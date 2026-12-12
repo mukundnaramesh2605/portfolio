@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate, readingTime } from "@/lib/format";
+
+type Props = { posts: CollectionEntry<"writing">[]; heading?: "h2" | "h3" };
+const { posts, heading: Heading = "h3" } = Astro.props;
+---
+
+<ul class="divide-y divide-rule border-y border-rule">
+  {
+    posts.map((post) => (
+      <li class="grid gap-x-8 gap-y-2 py-6 md:grid-cols-[1fr_auto]">
+        <div>
+          <Heading class="text-lg font-semibold">
+            <a href={`/writing/${post.id}`} class="text-link underline decoration-1 underline-offset-4 hover:decoration-2">{post.data.title}</a>
+          </Heading>
+          <p class="mt-1 max-w-[65ch] text-soft">{post.data.summary}</p>
+        </div>
+        <p class="label text-soft md:text-right">
+          <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>{formatDate(post.data.publishedAt)}</time> · {readingTime(post.body)}
+          <span class="block">{post.data.tags.join(", ")}</span>
+        </p>
+      </li>
+    ))
+  }
+</ul>

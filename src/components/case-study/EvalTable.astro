@@ -1,0 +1,23 @@
+---
+type Props = { caption: string; columns: string[]; rows: string[][] };
+const { caption, columns, rows } = Astro.props;
+---
+
+<div class="not-prose overflow-x-auto rounded-lg border border-rule bg-raised" tabindex="0" role="region" aria-label={caption}>
+  <table class="w-full border-collapse text-left text-[0.9375rem]">
+    <caption class="px-4 pt-4 text-left text-sm text-soft lg:px-6">{caption}</caption>
+    <thead>
+      <tr>{columns.map((column) => <th scope="col" class="px-4 py-3 align-bottom text-sm font-medium text-soft lg:px-6">{column}</th>)}</tr>
+    </thead>
+    <tbody>
+      {
+        rows.map(([name, ...cells]) => (
+          <tr class="border-t border-rule">
+            <th scope="row" class="px-4 py-3 font-normal lg:px-6">{name}</th>
+            {cells.map((cell) => <td class="px-4 py-3 font-mono text-sm lg:px-6">{cell}</td>)}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

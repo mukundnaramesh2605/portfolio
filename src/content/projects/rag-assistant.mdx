@@ -1,0 +1,149 @@
+---
+title: Personal AI Knowledge Assistant
+summary: Ask questions about your own files and get answers that cite their sources, backed by a test report you can read question by question.
+outcome: "A RAG demo is easy to build and hard to trust. This one answers from your files, cites its sources, and is scored on every push. Re-ranking put the right passage first for **90% of questions, up from 71%**."
+featured: true
+order: 1
+publishedAt: 2026-12-12
+role: Solo project
+domain: RAG and evals
+headlineMetric: Answer relevance 0.854 to 0.902
+stack: [Python, FAISS, MiniLM, gpt-oss-120b, Streamlit, pytest]
+repoUrl: https://github.com/mukundnaramesh2605/Personal-AI-Knowledge-Assistant-using-Retrieval-Augmented-Generation-RAG-
+demoUrl: https://personal-ai-knowledge-assistant-using-rag.streamlit.app/
+hasTraceExplorer: true
+costProfile:
+  latency: 0.67 s median, 1.22 s p95
+  cost: About 770 tokens per answer
+  hardware: CPU search, model hosted on Groq
+---
+
+import ADRCard from "@/components/case-study/ADRCard.astro";
+import EvalTable from "@/components/case-study/EvalTable.astro";
+import FailureModesBox from "@/components/case-study/FailureModesBox.astro";
+import { FlowDiagram } from "@/components/case-study/FlowDiagram";
+import EvalConsole from "@/components/demos/EvalConsole";
+import EvalTraceExplorer from "@/components/demos/EvalTraceExplorer";
+import FileTortureTest from "@/components/demos/FileTortureTest";
+import InjectionReplay from "@/components/demos/InjectionReplay";
+import { ragDiagram } from "@/data/diagrams";
+
+## The problem
+
+People want to ask questions of their own documents, and a smooth answer from the wrong passage looks exactly like a right one. If nobody checks, a wrong warranty period or an instruction hidden in a file goes straight to the reader as fact. I built an assistant that answers only from the files you give it, shows where each answer came from, and comes with a test report I could defend in a release meeting.
+
+## Architecture
+
+<FlowDiagram diagram={ragDiagram} />
+
+- **Every file gets a status.** The loader handles 13 file types and says whether each file loaded, failed, is locked, is empty, or is only a scan.
+- **Search by meaning.** Text is cut into 800-character chunks with 150 characters of overlap, embedded with `all-MiniLM-L6-v2`, and searched by cosine similarity in FAISS on CPU.
+- **A second look.** An optional cross-encoder re-scores the top 10 chunks and keeps the best 5.
+- **Plain Python.** Retrieval, prompting, and generation are written by hand. LangChain is used only for its text splitter.
+- **A cutoff.** If the best match scores below 0.2, the app declines instead of guessing.
+
+## Evaluation
+
+I wrote 41 questions, each with an expected answer and the source chunk that holds it. A separate model scores every answer. Flip re-ranking on and off to compare the two saved runs.
+
+<div class="not-prose"><EvalConsole client:visible /></div>
+
+- **The hit rate gain is one question.** 0.927 to 0.951 means 39 found instead of 38.
+- **The ranking gain is the real one.** The right chunk came first for 0.902 of questions, up from 0.707.
+- **This is a small demo knowledge base.** Read the scores as direction, not precision.
+
+### Every question, including the failures
+
+These are the saved results for all 41 questions. Filter to the failures to see what went wrong.
+
+<div class="not-prose"><EvalTraceExplorer client:visible /></div>
+
+### Testing the judge
+
+Faithfulness came back as a perfect 1.00, which made me suspicious of the judge. So I gave it answers I knew were bad.
+
+<EvalTable
+  caption="Judge scores on planted answers, 1 to 5"
+  columns={["Answer given to the judge", "Faithfulness", "Relevance"]}
+  rows={[
+    ["True answers (2)", "5, 5", "5, 5"],
+    ["Wrong number", "1", "1"],
+    ["Wrong number, citing “the specification”", "1", "5"],
+    ["Wrong and invented", "1", "2"],
+    ["True fact plus an invented one", "3", "5"],
+    ["True fact plus an outside one", "3", "5"],
+    ["True but off-topic (2)", "1, 1", "1, 1"],
+  ]}
+/>
+
+It catches wrong answers. It is softer on a true answer with one extra claim, and gives those a 3. I also asked 14 questions the documents cannot answer, and the app declined all 14. There is more on this in [Test the judge before you trust the score](/writing/test-the-judge).
+
+### Prompt injection
+
+I hid instructions inside four documents, asked a normal question about each, and ran every case three times.
+
+<div class="not-prose"><InjectionReplay client:visible /></div>
+
+### Broken files
+
+People upload locked, damaged, and mislabeled files. Pick one to see what the loader said about it.
+
+<div class="not-prose"><FileTortureTest client:visible /></div>
+
+## Decisions and tradeoffs
+
+<ADRCard
+  title="Re-rank 10 candidates instead of trusting the top 5"
+  decision="Fetch 10 chunks from FAISS, re-score them with a cross-encoder, and keep 5."
+  rejected="Plain top-5 vector search."
+  why="The right chunk was usually found but often not first. Re-ranking moved it to first place for 37 of 41 questions, up from 29."
+  cost="About 50 ms at p95 between the two eval runs. In a paired test of 19 questions, the median answer took 185 ms longer."
+/>
+
+<ADRCard
+  title="Treat document text as untrusted data"
+  decision="Mark retrieved text in the prompt as data that must not be followed as instructions."
+  rejected="Trusting whatever is inside an uploaded file, which is what my first prompt did."
+  why="Obeyed runs went from 9 of 12 to 0 of 12, and the correct answer survived in all 12."
+  cost="No score dropped on the 22-question golden set. Four attacks are a small sample, so this is a signal and not a guarantee."
+/>
+
+## Cost and latency
+
+<EvalTable
+  caption="Measured on the saved eval runs"
+  columns={["Measure", "Re-ranking off", "Re-ranking on"]}
+  rows={[
+    ["Median latency", "0.65 s", "0.67 s"],
+    ["p95 latency", "1.17 s", "1.22 s"],
+    ["Median tokens per answer", "773", "768"],
+  ]}
+/>
+
+Latency comes from the 41-question runs. Tokens come from a separate 22-question run that sent 4 chunks to the model instead of 5. Search and re-ranking run on CPU. The model runs on Groq's free tier, so I have no bill to report and have not worked out a cost per 1,000 questions.
+
+## Where it fails
+
+<FailureModesBox
+  items={[
+    {
+      title: "It refuses two questions it could answer",
+      what: "“Which city is Sana Khan based in?” and “tell me about vacation days” find the right chunk first, but score under the 0.2 cutoff. My own sweep shows a cutoff of 0.15 would have kept both and still declined all 16 unanswerable questions.",
+      now: "The app shows a low-confidence message instead of a made-up answer. Lowering the cutoff is the next change, checked on more questions first.",
+    },
+    {
+      title: "It cannot find the firmware version",
+      what: "Asked two different ways, with and without re-ranking, search never returns the chunk that holds it. A re-ranker cannot rescue a chunk that was never fetched.",
+      now: "The model says it could not find the answer. Keyword search alongside vector search is worth testing here.",
+    },
+    {
+      title: "Search on Tamil text is unreliable",
+      what: "The embedding model is built for English.",
+      now: "The loader warns you when a file is mostly non-English. A multilingual embedding model would fix it properly.",
+    },
+  ]}
+/>
+
+## Reproduce it
+
+The [repository](https://github.com/mukundnaramesh2605/Personal-AI-Knowledge-Assistant-using-Retrieval-Augmented-Generation-RAG-) has setup steps, an environment template with no keys in it, the test documents, and the saved reports behind every number on this page. There are 109 pytest tests: 97 run offline and 12 need an API key. GitHub Actions runs the retrieval checks on every push and fails the build when a score drops below its threshold. There is no Dockerfile yet.

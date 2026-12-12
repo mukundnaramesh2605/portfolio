@@ -1,0 +1,97 @@
+---
+title: Repo Polisher
+summary: An agent that reads a GitHub repo, drafts README fixes, a LinkedIn blurb, and resume bullets, then checks its own draft for invented numbers.
+outcome: "An LLM can write up your project in seconds, and can also put an invented number on your resume. This agent checks its own draft first: **0 unsupported numbers across 10 repos**, though only 6 of 10 passed every check."
+featured: true
+order: 2
+publishedAt: 2026-12-12
+role: Solo project
+domain: Agents
+headlineMetric: 0 unsupported numbers in 10 reviews
+stack: [Python, LangChain, gpt-oss-120b, qwen2.5:7b, Streamlit]
+repoUrl: https://github.com/mukundnaramesh2605/repo-polisher
+demoUrl: https://repo-polisher-mukundanramesh26.streamlit.app/
+hasTraceExplorer: false
+costProfile:
+  latency: About 24 s per review on the 7B model
+  cost: No API bill when run on Ollama
+  hardware: Local model, or hosted on Groq
+---
+
+import ADRCard from "@/components/case-study/ADRCard.astro";
+import FailureModesBox from "@/components/case-study/FailureModesBox.astro";
+import { FlowDiagram } from "@/components/case-study/FlowDiagram";
+import { GuardrailCheck } from "@/components/case-study/GuardrailCheck";
+import Todo from "@/components/case-study/Todo.astro";
+import { polisherDiagram } from "@/data/diagrams";
+
+## The problem
+
+Writing about your own project is slow, so good work ends up behind a thin README. An LLM can draft that text in seconds, but one invented number on a resume is worse than no resume bullet at all. I built an agent that drafts the text and then checks it against the files it actually read.
+
+## Architecture
+
+<FlowDiagram diagram={polisherDiagram} />
+
+- **Input:** a public GitHub repo URL.
+- **Output:** 3 to 5 README improvements, 4 resume bullets, a LinkedIn blurb under 80 words, and a list of quality warnings.
+- **Tools:** the agent has two, one to list files and one to read them.
+- **Models:** `gpt-oss-120b` on Groq, or `qwen2.5:7b` on Ollama when no Groq key is set. The code is the same.
+
+## Evaluation
+
+I ran the 7B model on 10 repos, five of mine and five public ones, and recorded every check.
+
+<div class="not-prose"><GuardrailCheck /></div>
+
+All five public repos passed. Only one of my own five did.
+
+<Todo>Results from gpt-oss-120b on the same 10 repos, to compare with the 7B run.</Todo>
+
+## Decisions and tradeoffs
+
+<ADRCard
+  title="Code does the fixed steps, the agent does the exploring"
+  decision="Clone the repo and load the README, requirements, and eval summary in plain code, every time."
+  rejected="Asking the agent to do those steps in the prompt."
+  why="The 7B model skipped them when they were only instructions."
+  cost="Less freedom for the agent. It only chooses which extra source files to open."
+/>
+
+<ADRCard
+  title="Review the README, do not rewrite it"
+  decision="Point out 3 to 5 specific problems and leave the writing to the owner."
+  rejected="Generating a new README."
+  why="On repos that already had a good README, the rewrite made it worse."
+  cost="More work for the user, who still has to write the fix."
+/>
+
+## Cost and latency
+
+A review took about 24 seconds on average across the 10 repos, using `qwen2.5:7b` on Ollama. That run has no API cost. I did not record token counts, so there is no cost per review for the hosted model yet. Limits keep a single review bounded: a 60 second clone timeout, 20 agent steps, 8,000 characters per file, and 3 reviews per session.
+
+## Where it fails
+
+<FailureModesBox
+  items={[
+    {
+      title: "The number check had a hole",
+      what: "It passed a 3 that was not in the source, because 3.11 was.",
+      now: "Fixed. It now compares whole numbers.",
+    },
+    {
+      title: "The read tool could leave the repo",
+      what: "A malicious README could have pointed it at any file on the machine, and a .env file once showed up in a listing.",
+      now: "Fixed. Paths outside the clone are refused, and .env files are hidden and cannot be read.",
+    },
+    {
+      title: "Vague claims get through",
+      what: "The checks cover numbers and format, not meaning. “Improves reliability” passes because there is no number in it.",
+      now: "Still open. Read every line before you post it. Ownership and claim-grounding checks are next.",
+    },
+  ]}
+/>
+
+## Reproduce it
+
+The [repository](https://github.com/mukundnaramesh2605/repo-polisher) has setup steps for both the hosted and the local model. The checks run on every answer, but they do not have unit tests of their own yet, and there is no Dockerfile. The unit tests come first.

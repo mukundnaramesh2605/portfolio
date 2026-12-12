@@ -1,0 +1,25 @@
+---
+import SplitFlap from "@/components/SplitFlap.astro";
+import Timeline from "@/components/Timeline.astro";
+import { proofStats } from "@/data/profile";
+---
+
+<section aria-labelledby="experience-title" class="wrap pb-16 lg:pb-24">
+  <div class="mb-8 flex flex-wrap items-baseline justify-between gap-x-8">
+    <h2 id="experience-title" class="h-section">Experience</h2>
+    <a href="/about" class="inline-link">Full background</a>
+  </div>
+  <div class="grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-16">
+    <Timeline points={2} />
+    <dl class="grid content-start gap-y-6 border-t border-rule pt-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+      {
+        proofStats.map((stat) => (
+          <div class="flex flex-col-reverse justify-end gap-2">
+            <dt class="text-sm text-soft">{stat.label}</dt>
+            <dd class="font-mono text-4xl"><SplitFlap value={stat.value} /></dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

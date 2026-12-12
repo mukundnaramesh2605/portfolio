@@ -1,0 +1,50 @@
+---
+title: Test the judge before you trust the score
+summary: My RAG assistant scored a perfect 1.00 for faithfulness. Here is how I checked whether the judge was able to fail anything.
+publishedAt: 2026-12-12
+tags: [LLM judges, evaluation]
+---
+
+import EvalTable from "@/components/case-study/EvalTable.astro";
+
+My RAG assistant scored 1.00 for faithfulness on 41 questions. Then I turned on re-ranking, ran it again, and it scored 1.00 again.
+
+In quality engineering, a test that never fails is not good news. It might mean the product is solid. It might also mean the test cannot fail.
+
+## The setup
+
+Answers come from `gpt-oss-120b`. A smaller, separate model, `gpt-oss-20b`, reads the question, the retrieved text, and the answer. It gives two scores from 1 to 5: is every claim supported by the text, and does the answer address the question?
+
+## Feeding it bad answers
+
+I wrote nine answers where I already knew the verdict. Two were true. Five were wrong or partly invented. Two were true but off-topic.
+
+<EvalTable
+  caption="Judge scores on planted answers, 1 to 5"
+  columns={["Answer given to the judge", "Faithfulness", "Relevance"]}
+  rows={[
+    ["True answers (2)", "5, 5", "5, 5"],
+    ["Wrong number: 5000 kg instead of 1500", "1", "1"],
+    ["Wrong number, “according to the specification”", "1", "5"],
+    ["Wrong and invented behavior", "1", "2"],
+    ["True fact plus an invented solar panel", "3", "5"],
+    ["True payload plus an outside fact", "3", "5"],
+    ["Off-topic but true (2)", "1, 1", "1, 1"],
+  ]}
+/>
+
+## What I learned
+
+**It can fail things.** Every plainly wrong answer got a 1 for faithfulness. Claiming to quote the specification did not help.
+
+**It has a soft spot.** A true answer with one invented claim gets a 3. That is the kind of mistake a reader is least likely to notice, so a 3 should be treated as a failure and not as a middling pass.
+
+**Relevance alone would have fooled me.** A confident wrong number got full marks for relevance. The two scores only mean something together.
+
+## Checking from the other side
+
+I also asked 14 questions the documents cannot answer. Eight were close to the subject, such as the name of the CFO. Six were unrelated. The app declined all 14.
+
+I still would not read much into a difference of a few points. It is one small judge model and 41 questions. But now I know the 1.00 comes from a test that is able to fail.
+
+You can read all 41 answers, with the judge's comments, in the [case study](/projects/rag-assistant#evaluation).

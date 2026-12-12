@@ -1,0 +1,11 @@
+---
+import { site } from "@/data/profile";
+---
+
+{
+  site.resume ? (
+    <a href={site.resume} download class="button-line">Resume PDF</a>
+  ) : (
+    <span class="label inline-flex min-h-11 items-center rounded-md border border-dashed border-warn px-4 text-warn">TODO: resume PDF</span>
+  )
+}

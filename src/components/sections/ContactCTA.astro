@@ -1,0 +1,17 @@
+---
+import ResumeLink from "@/components/ResumeLink.astro";
+import { site } from "@/data/profile";
+---
+
+<section id="contact" aria-labelledby="contact-title" class="border-t border-rule bg-raised">
+  <div class="wrap py-16 lg:py-20">
+    <h2 id="contact-title" class="h-section">Hiring for this kind of work?</h2>
+    <p class="mt-3 max-w-[56ch] text-lg">{site.contactLine}</p>
+    <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <a href={`mailto:${site.email}`} class="button-solid">{site.email}</a>
+      <ResumeLink />
+      <a href={site.linkedin} class="inline-link">LinkedIn</a>
+      <a href={site.github} class="inline-link">GitHub</a>
+    </div>
+  </div>
+</section>

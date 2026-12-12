@@ -1,0 +1,12 @@
+---
+import { coreStack } from "@/data/profile";
+---
+
+<section aria-labelledby="stack-title" class="border-y border-rule bg-raised">
+  <div class="wrap flex flex-wrap items-baseline gap-x-8 gap-y-2 py-5">
+    <h2 id="stack-title" class="text-sm font-normal tracking-normal text-soft">Core stack</h2>
+    <ul class="flex flex-wrap gap-x-7 gap-y-1 font-mono text-[0.9375rem]">
+      {coreStack.map((tool) => <li>{tool}</li>)}
+    </ul>
+  </div>
+</section>

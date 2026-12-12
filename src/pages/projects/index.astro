@@ -1,0 +1,29 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const filters = [["all", "All"], ["rag", "RAG and evals"], ["agent", "Agents"]] as const;
+---
+
+<BaseLayout title="Projects" description="Deployed AI projects by Mukundan Ramesh, each with its eval results, cost, and known failures.">
+  <div class="wrap py-12 lg:py-20" data-filter>
+    <h1 class="text-4xl font-bold lg:text-5xl">Projects</h1>
+    <p class="mt-3 max-w-[60ch] text-lg text-soft">Two systems, both deployed and both public. I would rather show two I can defend than ten I cannot.</p>
+    <fieldset class="mt-8 flex flex-wrap gap-2">
+      <legend class="sr-only">Filter by type</legend>
+      {
+        filters.map(([value, label]) => (
+          <label class="label flex min-h-11 cursor-pointer items-center rounded-md border border-rule px-3 hover:border-link has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-link">
+            <input type="radio" name="domain" value={value} checked={value === "all"} autocomplete="off" class="sr-only" />
+            {label}
+          </label>
+        ))
+      }
+    </fieldset>
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      {projects.map((project) => <ProjectCard project={project} heading="h2" />)}
+    </div>
+  </div>
+</BaseLayout>

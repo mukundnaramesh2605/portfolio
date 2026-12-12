@@ -1,0 +1,12 @@
+---
+import { site } from "@/data/profile";
+---
+
+<footer class="border-t border-rule">
+  <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-6 text-sm text-soft">
+    <p>{site.name}, {site.role}</p>
+    <p>
+      Every change passes Playwright, axe, and Lighthouse. <a href={site.pipeline} class="inline-link">View the pipeline</a>
+    </p>
+  </div>
+</footer>

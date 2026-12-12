@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import ProjectCard from "@/components/ProjectCard.astro";
+
+const projects = (await getCollection("projects", ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section id="projects" aria-labelledby="projects-title" class="wrap py-16 lg:py-24">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-8">
+    <h2 id="projects-title" class="h-section">Case studies</h2>
+    <a href="/projects" class="inline-link">View all projects</a>
+  </div>
+  <p class="mt-2 max-w-[60ch] text-soft">Both are deployed. Each one shows what I measured, what it cost, and where it still fails.</p>
+  <div class="mt-8 grid gap-6 lg:grid-cols-2">
+    {projects.map((project) => <ProjectCard project={project} />)}
+  </div>
+</section>

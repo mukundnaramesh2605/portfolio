@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ProjectLinks from "./ProjectLinks.astro";
+
+type Props = { project: CollectionEntry<"projects">; heading?: "h2" | "h3" };
+const { project, heading: Heading = "h3" } = Astro.props;
+const { title, domain, outcome, stack, headlineMetric, costProfile } = project.data;
+---
+
+<article data-domain={domain === "Agents" ? "agent" : "rag"} class="flex flex-col rounded-lg border border-rule bg-raised p-5 sm:p-7">
+  <p class="label text-soft">{domain}</p>
+  <Heading class="mt-2 text-2xl leading-tight font-semibold">{title}</Heading>
+  <p class="mt-4" set:html={outcome.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")} />
+  <dl class="label mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-y border-rule py-4">
+    <dt class="text-soft">Result</dt><dd>{headlineMetric}</dd>
+    <dt class="text-soft">Speed</dt><dd>{costProfile.latency}</dd>
+    <dt class="text-soft">Cost</dt><dd>{costProfile.cost}</dd>
+  </dl>
+  <ul aria-label="Stack" class="label mt-4 mb-6 flex flex-wrap gap-2">
+    {stack.map((tool) => <li class="rounded border border-rule px-2 py-0.5">{tool}</li>)}
+  </ul>
+  <div class="mt-auto"><ProjectLinks project={project} /></div>
+</article>

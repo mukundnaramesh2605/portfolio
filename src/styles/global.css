@@ -1,0 +1,297 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+  Color tokens. scripts/check-contrast.mjs reads these and fails below WCAG AA,
+  so keep them as six-digit hex. Dark is the default theme.
+*/
+[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f8fafc;
+  --paper-raised: #ffffff;
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --rule: #cbd5e1;
+  --link: #1d4ed8;
+  --pass: #166534;
+  --fail: #b91c1c;
+  --warn: #92400e;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f172a;
+  --paper-raised: #17223a;
+  --ink: #f8fafc;
+  --ink-soft: #a9b8cd;
+  --rule: #2f3f5c;
+  --link: #38bdf8;
+  --pass: #6ee7a0;
+  --fail: #fca5a5;
+  --warn: #fbbf24;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-link: var(--link);
+  --color-pass: var(--pass);
+  --color-fail: var(--fail);
+  --color-warn: var(--warn);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 1.5rem;
+
+    @media (width >= 40rem) {
+      scroll-padding-top: 5rem;
+    }
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: #2563eb;
+    color: #ffffff;
+  }
+}
+
+@utility wrap {
+  width: min(100% - 2.5rem, 70rem);
+  margin-inline: auto;
+}
+
+/* Small mono text for data, file names and status. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+@utility h-section {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+  font-weight: 650;
+}
+
+/* Not named text-link: that is the Tailwind color class for --color-link. */
+@utility inline-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@utility button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  border: 1px solid transparent;
+  padding-inline: 1.125rem;
+  font-weight: 550;
+}
+
+@utility button-solid {
+  @apply button;
+  background: #2563eb;
+  color: #ffffff;
+
+  &:hover {
+    background: #1d4ed8;
+  }
+}
+
+@utility button-line {
+  @apply button;
+  border-color: var(--ink-soft);
+
+  &:hover {
+    border-color: var(--link);
+    color: var(--link);
+  }
+}
+
+/* Long-form writing: case studies and essays. Interactive pieces opt out with .not-prose. */
+@layer components {
+  .prose > :where(p, ul, ol, h2, h3, pre):not(.not-prose) {
+    max-width: 68ch;
+  }
+
+  .prose > * + * {
+    margin-top: 1.15rem;
+  }
+
+  .prose > h2 {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    max-width: none;
+    font-size: 1.625rem;
+    line-height: 1.25;
+    font-weight: 650;
+  }
+
+  .prose > h2:first-child {
+    margin-top: 0;
+  }
+
+  .prose > h3 {
+    margin-top: 2.25rem;
+    font-size: 1.1875rem;
+    font-weight: 620;
+  }
+
+  .prose > :where(ul, ol):not(.not-prose) {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .prose > :where(ul, ol):not(.not-prose) > li + li {
+    margin-top: 0.5rem;
+  }
+
+  .prose > :where(ul, ol):not(.not-prose) > li::marker {
+    color: var(--ink-soft);
+  }
+
+  .prose > :where(p, ul, ol) a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .prose > .not-prose {
+    margin-block: 2rem;
+  }
+
+  /* Plain blocks such as the marker in the injection note. */
+  .prose > pre {
+    overflow-x: auto;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .prose :where(p, li) > code {
+    border-radius: 0.25rem;
+    background: var(--paper-raised);
+    padding: 0.1em 0.35em;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+}
+
+/*
+  Split-flap digits for the three proof stats. They flip once when scrolled into view.
+  Without JavaScript or with reduced motion the final digits simply show.
+*/
+.flap {
+  position: relative;
+  display: inline-block;
+  width: 0.78em;
+  height: 1.24em;
+  margin-right: 0.06em;
+  line-height: 1.24em;
+  text-align: center;
+  perspective: 4em;
+}
+
+.flap > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0.1em;
+  background: var(--paper-raised);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  backface-visibility: hidden;
+}
+
+.flap > .flap-top {
+  clip-path: inset(0 0 50% 0);
+}
+
+.flap > .flap-bottom {
+  clip-path: inset(50% 0 0 0);
+}
+
+.flap > .flap-cover {
+  display: none;
+}
+
+.flap::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-flap="done"] .flap > .flap-cover {
+    display: block;
+    clip-path: inset(0 0 50% 0);
+    animation: flap-fall 140ms ease-in var(--flap-delay) both;
+  }
+
+  [data-flap="done"] .flap > .flap-bottom {
+    animation: flap-land 140ms ease-out calc(var(--flap-delay) + 140ms) both;
+  }
+}
+
+@keyframes flap-fall {
+  to {
+    transform: rotateX(-90deg);
+    visibility: hidden;
+  }
+}
+
+@keyframes flap-land {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+
+/* The domain filter on /projects is plain radio buttons, with no JavaScript. */
+[data-filter]:has(input[value="rag"]:checked) [data-domain]:not([data-domain="rag"]),
+[data-filter]:has(input[value="agent"]:checked) [data-domain]:not([data-domain="agent"]) {
+  display: none;
+}

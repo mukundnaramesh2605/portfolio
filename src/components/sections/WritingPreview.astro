@@ -1,0 +1,14 @@
+---
+import { getCollection } from "astro:content";
+import WritingList from "@/components/WritingList.astro";
+
+const posts = (await getCollection("writing")).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt || a.id.localeCompare(b.id)).slice(0, 5);
+---
+
+<section aria-labelledby="writing-title" class="wrap pb-16 lg:pb-24">
+  <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-8">
+    <h2 id="writing-title" class="h-section">Engineering notes</h2>
+    <a href="/writing" class="inline-link">All writing</a>
+  </div>
+  <WritingList posts={posts} />
+</section>

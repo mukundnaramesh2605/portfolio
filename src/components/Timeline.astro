@@ -1,0 +1,25 @@
+---
+import { path } from "@/data/profile";
+
+type Props = { limit?: number; points?: number };
+const { limit = path.length, points = 99 } = Astro.props;
+// Most recent first, which is how recruiters read it.
+const steps = [...path].reverse().slice(0, limit);
+---
+
+<ol class="space-y-9">
+  {
+    steps.map((step) => (
+      <li class="grid gap-x-8 gap-y-1 sm:grid-cols-[11rem_1fr]">
+        <p class="label pt-1 text-soft">{step.dates}</p>
+        <div>
+          <h3 class="text-lg leading-snug font-semibold">{step.title}</h3>
+          <p class="text-soft">{step.place}</p>
+          <ul class="mt-3 max-w-[65ch] list-disc space-y-1.5 pl-5 marker:text-soft">
+            {step.points.slice(0, points).map((point) => <li>{point}</li>)}
+          </ul>
+        </div>
+      </li>
+    ))
+  }
+</ol>

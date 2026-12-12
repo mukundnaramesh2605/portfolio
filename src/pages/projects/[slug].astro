@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import ProjectLinks from "@/components/ProjectLinks.astro";
+import TableOfContents from "@/components/TableOfContents.astro";
+
+export async function getStaticPaths() {
+  const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(index + 1) % projects.length]! },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { title, summary, role, domain, headlineMetric, costProfile, stack } = project.data;
+const { Content, headings } = await render(project);
+const telemetry = [
+  ["Role", role],
+  ["Domain", domain],
+  ["Headline result", headlineMetric],
+  ["Speed", costProfile.latency],
+  ["Cost", costProfile.cost],
+  ["Runs on", costProfile.hardware],
+];
+---
+
+<BaseLayout title={title} description={summary} ogImage={`projects-${project.id}`} type="article">
+  <article class="wrap py-12 lg:py-20" data-pagefind-body>
+    <header>
+      <p class="label text-soft">Case study</p>
+      <h1 class="mt-2 text-[clamp(2.25rem,5.5vw,3.75rem)] leading-[1.05] font-bold">{title}</h1>
+      <p class="mt-5 max-w-[60ch] text-lg">{summary}</p>
+      <div class="mt-7"><ProjectLinks project={project} onCaseStudy /></div>
+      <dl class="mt-10 grid grid-cols-2 overflow-hidden rounded-lg border border-rule bg-raised lg:grid-cols-3" data-pagefind-ignore>
+        {
+          telemetry.map(([name, value]) => (
+            <div class="-mr-px -mb-px border-r border-b border-rule p-4">
+              <dt class="text-sm text-soft">{name}</dt>
+              <dd class="mt-1 font-medium">{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="label mt-4 text-soft">{stack.join(" · ")}</p>
+    </header>
+    <div class="mt-14 grid gap-x-14 lg:grid-cols-[12rem_minmax(0,1fr)]">
+      <TableOfContents headings={headings} />
+      <div class="prose min-w-0"><Content /></div>
+    </div>
+    <footer class="mt-16 border-t border-rule pt-8" data-pagefind-ignore>
+      <ProjectLinks project={project} onCaseStudy />
+      <a href={`/projects/${next.id}`} class="inline-link mt-6">Next case study: {next.data.title}</a>
+    </footer>
+  </article>
+</BaseLayout>

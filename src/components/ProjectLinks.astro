@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+type Props = {
+  project: CollectionEntry<"projects">;
+  /** On the case study itself the live demo leads and the case study link is dropped. */
+  onCaseStudy?: boolean;
+};
+const { project, onCaseStudy = false } = Astro.props;
+const { title, demoUrl, repoUrl } = project.data;
+---
+
+<div>
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+    {!onCaseStudy && <a href={`/projects/${project.id}`} class="button-solid">Case study<span class="sr-only"> for {title}</span></a>}
+    {demoUrl && <a href={demoUrl} class={onCaseStudy ? "button-solid" : "inline-link"}>Live demo<span class="sr-only"> for {title}</span></a>}
+    <a href={repoUrl} class={onCaseStudy ? "button-line" : "inline-link"}>GitHub<span class="sr-only"> for {title}</span></a>
+  </div>
+  {demoUrl && <p class="mt-2 text-sm text-soft">The demo runs on free hosting. If it is asleep, it can take a few minutes to wake.</p>}
+</div>

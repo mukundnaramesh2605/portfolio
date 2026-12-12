@@ -1,0 +1,141 @@
+---
+import { getCollection } from "astro:content";
+import { nav } from "@/data/profile";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const writing = await getCollection("writing");
+const shortcuts = [
+  { href: "/", label: "Home", kind: "Page" },
+  ...nav.map((item) => ({ ...item, kind: "Page" })),
+  ...projects.map((p) => ({ href: `/projects/${p.id}`, label: p.data.title, kind: "Case study" })),
+  ...writing.map((w) => ({ href: `/writing/${w.id}`, label: w.data.title, kind: "Writing" })),
+];
+---
+
+<dialog
+  id="search"
+  aria-label="Search this site"
+  class="mx-auto mt-[12vh] w-[min(100%-2rem,38rem)] rounded-lg border border-rule bg-paper p-0 text-ink backdrop:bg-black/60"
+>
+  <div class="flex items-center gap-2 border-b border-rule p-3">
+    <label for="search-input" class="sr-only">Search projects and writing</label>
+    <input
+      id="search-input"
+      type="search"
+      autocomplete="off"
+      placeholder="Search projects and writing"
+      class="min-h-11 w-full min-w-0 rounded-md bg-transparent px-2 placeholder:text-soft"
+    />
+    <button type="button" data-search-close class="label min-h-11 cursor-pointer rounded-md border border-rule px-3 text-soft hover:text-link">
+      Close
+    </button>
+  </div>
+  <p role="status" class="sr-only" data-search-status></p>
+  <ul class="max-h-[55vh] overflow-y-auto p-2" data-search-results>
+    {
+      shortcuts.map((item) => (
+        <li>
+          <a href={item.href} class="flex min-h-11 items-center justify-between gap-4 rounded-md px-3 py-2 hover:bg-raised focus:bg-raised">
+            <span>{item.label}</span>
+            <span class="label shrink-0 text-soft">{item.kind}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</dialog>
+
+<script>
+  type Result = { url: string; excerpt: string; meta: { title?: string }; sub_results: { title: string; url: string; excerpt: string }[] };
+  type Pagefind = { debouncedSearch(query: string): Promise<{ results: { data(): Promise<Result> }[] } | null> };
+
+  const dialog = document.querySelector<HTMLDialogElement>("#search")!;
+  const input = dialog.querySelector("input")!;
+  const list = dialog.querySelector<HTMLUListElement>("[data-search-results]")!;
+  const status = dialog.querySelector("[data-search-status]")!;
+  const shortcuts = [...list.children];
+  let pagefind: Promise<Pagefind> | undefined;
+
+  const key = document.querySelector("[data-search-key]");
+  if (key && /Mac|iPhone|iPad/.test(navigator.platform)) key.textContent = "⌘K";
+
+  function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.select();
+  }
+
+  /** The index is only downloaded on the first search. */
+  function load() {
+    const url = "/pagefind/pagefind.js";
+    pagefind ??= import(/* @vite-ignore */ url) as Promise<Pagefind>;
+    return pagefind;
+  }
+
+  function row(title: string, page: string, url: string, excerpt: string) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = url.replace(/\.html(?=#|$)/, "");
+    link.className = "block rounded-md px-3 py-2 hover:bg-raised focus:bg-raised";
+    const heading = document.createElement("span");
+    heading.className = "block font-medium";
+    heading.textContent = title === page ? title : `${page}: ${title}`;
+    const text = document.createElement("span");
+    text.className = "block text-sm text-soft [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-link";
+    text.innerHTML = excerpt; // Built by Pagefind from this site's own pages, already escaped.
+    link.append(heading, text);
+    item.append(link);
+    return item;
+  }
+
+  input.addEventListener("input", async () => {
+    const query = input.value.trim();
+    if (!query) {
+      list.replaceChildren(...shortcuts);
+      status.textContent = "";
+      return;
+    }
+    try {
+      const search = await (await load()).debouncedSearch(query);
+      if (!search || input.value.trim() !== query) return;
+      const pages = await Promise.all(search.results.slice(0, 6).map((result) => result.data()));
+      if (input.value.trim() !== query) return;
+      const rows = pages.flatMap((page) =>
+        page.sub_results.slice(0, 3).map((sub) => row(sub.title, page.meta.title ?? "", sub.url, sub.excerpt)),
+      );
+      status.textContent = rows.length ? `${rows.length} results` : "No results";
+      if (!rows.length) {
+        const empty = document.createElement("li");
+        empty.className = "px-3 py-4 text-soft";
+        empty.textContent = `Nothing found for “${query}”.`;
+        rows.push(empty);
+      }
+      list.replaceChildren(...rows);
+    } catch {
+      pagefind = undefined;
+      status.textContent = "Search could not load.";
+    }
+  });
+
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const stops = [input, ...list.querySelectorAll("a")];
+    const index = stops.indexOf(document.activeElement as HTMLInputElement);
+    event.preventDefault();
+    stops[(index + (event.key === "ArrowDown" ? 1 : -1) + stops.length) % stops.length]?.focus();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") list.querySelector("a")?.click();
+  });
+  dialog.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement;
+    if (target === dialog || target.closest("[data-search-close], a")) dialog.close();
+  });
+  document.querySelector("[data-search-open]")!.addEventListener("click", open);
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      open();
+    }
+  });
+</script>

@@ -1,7 +1,7 @@
 // Checks every text color against both backgrounds in both themes (WCAG AA, 4.5:1).
 import { readFileSync } from "node:fs";
 
-const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
 const text = ["ink", "ink-soft", "link", "pass", "fail", "warn"];
 let failed = false;
 
