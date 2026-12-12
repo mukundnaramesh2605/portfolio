@@ -42,7 +42,7 @@ Edit the number in `ragMetrics` in `content/projects.ts`:
 { id: "relevance", label: "Answer relevance", baseline: 0.854, reranked: 0.902, unit: "score", digits: 3 },
 ```
 
-The hero counter, Eval Console, change column, and share image all update from it. Two things do not:
+The hero counter, Eval Console, and change column all update from it. Two things do not:
 
 - Sentences that quote a number, in `result` in the same file, `content/site.ts`, and the case studies. Search for the old value.
 - The expected values in `tests/interactions.spec.ts`. They are written out on purpose, so a metric cannot change without someone noticing.
