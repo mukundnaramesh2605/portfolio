@@ -7,7 +7,7 @@ paths:
 
 # UI
 
-- Homepage order is fixed: hero, core stack, case studies, writing, experience and stats, contact.
+- Homepage order is fixed: hero, core stack, case studies, how I build and test, writing, experience and stats, contact.
 - The hero holds the name, role, specialty, one measurable proof, two main actions, and inline links. No photo there.
 - Core stack: 4 to 6 tools. No skill bars, no icon walls.
 - Dark slate is the default theme, light is a saved choice. Run `npm run check:contrast` after changing a color.

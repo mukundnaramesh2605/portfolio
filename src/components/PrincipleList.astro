@@ -1,0 +1,14 @@
+---
+type Props = { items: readonly { title: string; detail: string }[] };
+---
+
+<dl class="mt-6 divide-y divide-rule border-y border-rule">
+  {
+    Astro.props.items.map((item) => (
+      <div class="grid gap-x-8 gap-y-1 py-5 md:grid-cols-[16rem_1fr]">
+        <dt class="font-semibold">{item.title}</dt>
+        <dd class="max-w-[65ch] text-soft">{item.detail}</dd>
+      </div>
+    ))
+  }
+</dl>

@@ -35,9 +35,9 @@ test("the 10-second scan fits on the first screen", async ({ page }) => {
 
 test("homepage sections keep the order in SPEC.md", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("main > section")).toHaveCount(6);
+  await expect(page.locator("main > section")).toHaveCount(7);
   await expect(page.locator("main > section h2")).toHaveText([
-    "Core stack", "Case studies", "Engineering notes", "Experience", "Hiring for this kind of work?",
+    "Core stack", "Case studies", "I build like QA, and test like QA", "Engineering notes", "Experience", "Hiring for this kind of work?",
   ]);
 });
 

@@ -14,7 +14,7 @@ Adapted from the "AI/ML Engineer Portfolio Blueprint". Content lives in the file
 
 ## Pages
 
-- `/`: hero, core stack, case studies, writing, experience and stats, contact
+- `/`: hero, core stack, case studies, how I build and test, writing, experience and stats, contact
 - `/projects` with a type filter, and `/projects/[slug]` with the seven sections
 - `/writing` and `/writing/[slug]` with reading time, tags and BibTeX
 - `/about`, `/rss.xml`, `/og/[slug].png`, a 404 page
@@ -39,5 +39,6 @@ Adapted from the "AI/ML Engineer Portfolio Blueprint". Content lives in the file
 | KaTeX | Left out | There is no math to render yet |
 | Metric on share images | Words only | The owner asked for this |
 | Location in the hero | Contact section only | The owner asked for this |
+| Six homepage sections | A seventh, "I build like QA, and test like QA" | The owner asked for it. It is what sets the profile apart |
 | WebGPU demo | Left out | Marked optional |
 | Cost per 1,000 queries | Tokens or "not measured" | Nobody has measured it |

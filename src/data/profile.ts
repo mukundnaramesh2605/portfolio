@@ -37,29 +37,68 @@ export const proofStats = [
   { value: "0", label: "crashes on 17 broken or tricky files" },
 ] as const;
 
-export const principles = [
+export const method = {
+  title: "I build like QA, and test like QA",
+  intro:
+    "At Appian, I sat down with the developer before a feature went to code review. They walked me through it end to end: what it does, and why. Then I thought like the customer, and told them what I planned to test and where I expected it to break. I build AI the same way.",
+} as const;
+
+/** `short` shows on the homepage, `detail` on the About page. */
+export const buildPrinciples = [
+  {
+    title: "Explain it end to end first",
+    short: "What does it do, and why? If I cannot explain a step, it is not ready.",
+    detail:
+      "Before code review, I asked the developer to walk me through the whole feature: what it does, and why it does it. I ask my own AI projects the same questions. If I cannot explain a step, it is not ready.",
+  },
+  {
+    title: "Think like the customer",
+    short: "Use it the way real people will, and see where it breaks.",
+    detail:
+      "Real people do not follow the happy path. They upload locked, empty, and mislabeled files. So my RAG assistant gives every file a clear status and a plain reason, instead of skipping it without a word.",
+  },
+  {
+    title: "Name the risks before code review",
+    short: "Say what I will test and where it will probably break, while it is easy to change.",
+    detail:
+      "I told the developer what I intended to test and where it would probably break, before the code was reviewed. For an AI app, that list includes invented numbers, instructions hidden in documents, and secrets leaking out of files.",
+  },
+  {
+    title: "Build the guard with the feature",
+    short: "Treat the model as a part that will fail, and plan for it.",
+    detail:
+      "Repo Polisher treats the model as a part that will fail. Plain code handles the fixed steps, file access stops at the edge of the repo, and every draft is checked for numbers that are not in the source.",
+  },
+] as const;
+
+export const testPrinciples = [
   {
     title: "Measure before you trust",
+    short: "Golden sets and baselines come first, so a gain is a number and not a feeling.",
     detail:
       "Golden sets and baselines come first. My RAG assistant has 41 questions with expected answers and source chunks. I scored it without re-ranking before I scored it with re-ranking, so the gain is a number and not a feeling.",
   },
   {
     title: "Test the judge",
+    short: "An LLM judge needs its own failing cases before its score means anything.",
     detail:
       "An LLM judge needs its own failing cases. Mine gave faithfulness a perfect 1.00, so I fed it wrong, invented, and off-topic answers to see if it could fail them. It scored the plainly wrong ones 1 out of 5. It was softer on true answers with one invented claim, and gave those a 3.",
   },
   {
     title: "Attack your own system",
+    short: "Prompt injection and broken files are part of the build.",
     detail:
       "Prompt injection and broken inputs are part of the build. I planted instructions inside four documents and ran each attack three times. I also fed the loader 17 broken or tricky files, and it did not crash on any of them.",
   },
   {
     title: "Show the tradeoff",
+    short: "Every gain has a cost. Report both in the same table.",
     detail:
       "Every gain has a cost, so report it. Re-ranking raised answer relevance by 0.048 and added about 50 ms at p95. Both numbers belong in the same table.",
   },
   {
     title: "Gate it in CI",
+    short: "The build fails when a score drops below its threshold.",
     detail:
       "Quality checks run on every change, not once. The RAG evals run through pytest and GitHub Actions, and the build fails when a score drops below its threshold.",
   },
