@@ -40,16 +40,16 @@ export const proofStats = [
 export const method = {
   title: "I build like QA, and test like QA",
   intro:
-    "At Appian, I sat down with the developer before a feature went to code review. They walked me through it end to end: what it does, and why. Then I thought like the customer, and told them what I planned to test and where I expected it to break. I build AI the same way.",
+    "Before I build anything, I question myself the way QA would. What does this do, and why? Who will use it, and what will they do that I did not plan for? Where will it break? I follow the same process on every project.",
 } as const;
 
 /** `short` shows on the homepage, `detail` on the About page. */
 export const buildPrinciples = [
   {
     title: "Explain it end to end first",
-    short: "What does it do, and why? If I cannot explain a step, it is not ready.",
+    short: "What does it do, and why? If I cannot explain a step, it is not ready to build.",
     detail:
-      "Before code review, I asked the developer to walk me through the whole feature: what it does, and why it does it. I ask my own AI projects the same questions. If I cannot explain a step, it is not ready.",
+      "Before I build a feature, I walk through all of it: what it does, and why it does it. If I cannot explain a step, it is not ready to build.",
   },
   {
     title: "Think like the customer",
@@ -58,10 +58,10 @@ export const buildPrinciples = [
       "Real people do not follow the happy path. They upload locked, empty, and mislabeled files. So my RAG assistant gives every file a clear status and a plain reason, instead of skipping it without a word.",
   },
   {
-    title: "Name the risks before code review",
-    short: "Say what I will test and where it will probably break, while it is easy to change.",
+    title: "Name the risks before building",
+    short: "List what I will test and where it will probably break, while it is easy to change.",
     detail:
-      "I told the developer what I intended to test and where it would probably break, before the code was reviewed. For an AI app, that list includes invented numbers, instructions hidden in documents, and secrets leaking out of files.",
+      "I list what I intend to test and where it will probably break before the code exists, when changing the plan is easy. For an AI app, that list includes invented numbers, instructions hidden in documents, and secrets leaking out of files.",
   },
   {
     title: "Build the guard with the feature",
