@@ -1,7 +1,28 @@
 const gh = "https://github.com/mukundnaramesh2605";
 
 /** Smaller projects. Every number comes from the project's own repo. Each `limit` is shown next to the result on purpose. */
-export const moreProjects = [
+type MoreProject = {
+  title: string;
+  type: string;
+  summary: string;
+  result: string;
+  limit: string;
+  stack: readonly string[];
+  /** Leave out when the project is not deployed. The demo link is then hidden. */
+  demoUrl?: string;
+  repoUrl: string;
+};
+
+export const moreProjects: readonly MoreProject[] = [
+  {
+    title: "Vectorless RAG AI System",
+    type: "RAG",
+    summary: "Ask questions about a PDF. It splits the PDF along its own headings, a language model picks the sections to read from their summaries, and it answers only from them, with no embeddings or vector database.",
+    result: "All 27 golden questions passed on the real model, backed by 47 offline unit tests that need no API key.",
+    limit: "No live demo: you run it on your own machine. No OCR for scanned PDFs, tables are read as plain text, and the prompt grows with the number of sections.",
+    stack: ["Python", "LangChain", "pypdf", "Streamlit", "pytest"],
+    repoUrl: `${gh}/vectorless_rag_ai_system`,
+  },
   {
     title: "RecycleVision",
     type: "Computer vision",
@@ -32,4 +53,4 @@ export const moreProjects = [
     demoUrl: "https://brandvisibilityintelligencedashboard-fbeqxeh4gzkjqddteoey2v.streamlit.app/",
     repoUrl: `${gh}/brand_visibility_intelligence_dashboard`,
   },
-] as const;
+];

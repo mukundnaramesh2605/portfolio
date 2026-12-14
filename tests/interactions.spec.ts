@@ -154,16 +154,20 @@ test("project filter shows one type at a time", async ({ page }) => {
   await expect(page.getByRole("article")).toContainText("Repo Polisher");
 });
 
-test("smaller projects show a result, a limit, and both links", async ({ page }) => {
+test("smaller projects show a result, a limit, and their links", async ({ page }) => {
   for (const path of ["/", "/projects"]) {
     await page.goto(path);
     const items = page.locator("[data-more-projects] > ul > li");
-    await expect(items).toHaveCount(3);
+    await expect(items).toHaveCount(4);
     for (const item of await items.all()) {
       await expect(item.getByText("Result", { exact: true })).toBeVisible();
       await expect(item.getByText("Limit", { exact: true })).toBeVisible();
-      await expect(item.getByRole("link")).toHaveCount(2);
+      await expect(item.getByRole("link", { name: /^GitHub/ })).toHaveCount(1);
     }
+    // The first one runs locally only, so it has no demo link.
+    await expect(items.first()).toContainText("Vectorless RAG AI System");
+    await expect(items.first().getByRole("link", { name: /^Live demo/ })).toHaveCount(0);
+    await expect(items.nth(1).getByRole("link", { name: /^Live demo/ })).toHaveCount(1);
   }
 });
 
